@@ -1,0 +1,25 @@
+/* FoodLocal · paleta. Los colores viven solo en este archivo. */
+:root {
+  --naranja: #EA580C;
+  --naranja-oscuro: #C2410C;
+  --naranja-suave: #FFEDD5;
+  --marino: #1E293B;
+  --cafe: #7C2D12;
+  --fondo: #EEF2FF;
+  --blanco: #FFFFFF;
+  --gris: #475569;
+  --gris-claro: #F1F5F9;
+  --borde: #CBD5E1;
+  --verde: #15803D;
+  --verde-suave: #DCFCE7;
+  --verde-texto: #14532D;
+  --rojo: #B91C1C;
+  --rojo-suave: #FEE2E2;
+  --rojo-texto: #7F1D1D;
+  --ambar-suave: #FEF3C7;
+  --ambar-texto: #78350F;
+  --azul-suave: #DBEAFE;
+  --azul-texto: #1E3A8A;
+  --sombra: rgba(30, 41, 59, 0.12);
+  --velo: rgba(15, 23, 42, 0.55);
+}
