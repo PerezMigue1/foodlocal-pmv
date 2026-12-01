@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#EA580C">
+  <title>FoodLocal · Publicar oferta (equipo)</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="encabezado">
+    <p class="marca">Food<span>Local</span></p>
+    <p class="lema">Página del equipo: publicar la oferta del día</p>
+  </header>
+
+  <main>
+    <noscript><p class="aviso aviso-error">Esta página necesita JavaScript.</p></noscript>
+    <p id="error-carga" class="aviso aviso-error" role="alert" hidden>No se pudo cargar menu.js.</p>
+
+    <div class="aviso aviso-demo">
+      <strong>Uso interno del equipo (servicio concierge).</strong> Esta página no guarda nada ni cambia el sitio por sí sola:
+      genera el texto de <code>menu.js</code> para pegarlo en GitHub. Solo quien tiene permiso de escritura en el repositorio puede publicarlo.
+    </div>
+
+    <form id="formulario" novalidate>
+      <section class="tarjeta" aria-labelledby="t-paso1">
+        <h2 id="t-paso1">1. Negocio y cronómetro</h2>
+        <div class="campo">
+          <label for="sel-negocio">Negocio</label>
+          <select id="sel-negocio"></select>
+        </div>
+        <p class="ayuda">El cronómetro arranca al elegir el negocio y se detiene al generar. Esos minutos van a la bitácora (H2: 10 min o menos por día-negocio).</p>
+        <p class="cronometro" id="cronometro" aria-live="off">00:00</p>
+        <button type="button" id="btn-reiniciar" class="boton boton-sec">Reiniciar cronómetro</button>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="t-paso2">
+        <h2 id="t-paso2">2. Mensaje del negocio</h2>
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="hora-mensaje">Hora en que llegó</label>
+            <input id="hora-mensaje" type="time">
+          </div>
+          <div class="campo">
+            <label for="dia">Día del experimento (1 a 7)</label>
+            <input id="dia" type="number" min="1" max="7" inputmode="numeric">
+          </div>
+        </div>
+        <label class="casilla"><input id="pedido-equipo" type="checkbox"> El equipo tuvo que pedir la oferta hoy</label>
+        <label class="casilla"><input id="abierto" type="checkbox" checked> El negocio abre hoy</label>
+        <div class="campo">
+          <label for="mensaje">Pega aquí el mensaje (una línea por platillo)</label>
+          <textarea id="mensaje" rows="5" placeholder="Mole rojo 55&#10;Pozole $60&#10;Tamales 35 agotado&#10;(o: igual que ayer)"></textarea>
+        </div>
+        <button type="button" id="btn-leer" class="boton boton-sec">Leer mensaje y llenar platillos</button>
+        <div id="avisos-lectura" class="aviso aviso-alerta" role="status" hidden></div>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="t-paso3">
+        <h2 id="t-paso3">3. Revisar la oferta</h2>
+        <div class="fila-campos">
+          <div class="campo"><label for="fecha">Fecha de la oferta</label><input id="fecha" type="date"></div>
+          <div class="campo"><label for="actualizado">Hora de publicación</label><input id="actualizado" type="time"></div>
+        </div>
+        <details>
+          <summary>Datos del negocio</summary>
+          <div class="campo"><label for="nombre">Nombre</label><input id="nombre" type="text"></div>
+          <div class="campo"><label for="giro">Giro</label><input id="giro" type="text"></div>
+          <div class="campo"><label for="direccion">Dirección</label><input id="direccion" type="text"></div>
+          <div class="fila-campos">
+            <div class="campo"><label for="abre">Abre</label><input id="abre" type="time"></div>
+            <div class="campo"><label for="cierra">Cierra</label><input id="cierra" type="time"></div>
+          </div>
+          <div class="campo"><label for="dias">Días</label><input id="dias" type="text"></div>
+          <div class="campo">
+            <label for="whatsapp">WhatsApp del negocio (solo con su autorización)</label>
+            <input id="whatsapp" type="tel" placeholder="Vacío: la persona elige el contacto">
+          </div>
+          <label class="casilla"><input id="demo" type="checkbox"> Datos de demostración</label>
+        </details>
+        <h3>Platillos</h3>
+        <div id="platillos"></div>
+        <button type="button" id="btn-agregar" class="boton boton-sec">Agregar platillo</button>
+      </section>
+
+      <div id="errores" class="aviso aviso-error" role="alert" tabindex="-1" hidden></div>
+      <button type="submit" id="btn-generar" class="boton boton-principal">Generar menu.js</button>
+    </form>
+
+    <section id="resultado" class="tarjeta" aria-labelledby="t-paso4" hidden>
+      <h2 id="t-paso4">4. Publicar y registrar</h2>
+      <p id="minutos" class="ok-texto"></p>
+      <ol class="pasos">
+        <li>Toca <strong>Copiar menu.js</strong>.</li>
+        <li>Abre <a id="enlace-github" href="#" target="_blank" rel="noopener noreferrer">menu.js en GitHub</a>, selecciona todo el texto y pega el nuevo.</li>
+        <li>Toca <em>Commit changes</em>. El sitio se actualiza en uno o dos minutos.</li>
+        <li>Una segunda persona revisa los precios en <a id="enlace-negocio" href="#" target="_blank" rel="noopener">la página del negocio</a> y se le avisa «Ya está publicado».</li>
+      </ol>
+      <label for="salida">Contenido completo de menu.js</label>
+      <textarea id="salida" class="salida" readonly></textarea>
+      <div class="acciones">
+        <button type="button" id="btn-copiar" class="boton boton-wa">Copiar menu.js</button>
+      </div>
+      <h3>Fila para la bitácora</h3>
+      <p class="ayuda">Pedidos por el enlace, incidente y observaciones se completan al cierre de la jornada.</p>
+      <textarea id="fila" class="salida" readonly rows="3" style="min-height:4rem"></textarea>
+      <div class="acciones">
+        <button type="button" id="btn-copiar-fila" class="boton boton-sec">Copiar fila</button>
+      </div>
+      <p id="estado-copia" class="ayuda" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p id="version"></p>
+    <p><a href="./">Ver el sitio</a> · <a href="privacidad.html">Aviso de privacidad</a></p>
+  </footer>
+
+  <script src="menu.js"></script>
+  <script src="logic.js"></script>
+  <script src="publicar.js"></script>
+</body>
+</html>

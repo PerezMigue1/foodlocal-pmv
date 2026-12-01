@@ -1,4 +1,4 @@
-/* FoodLocal · PMV v0.1 · estilos (móvil primero) */
+/* FoodLocal · PMV v0.2 · estilos (móvil primero) */
 :root {
   --naranja: #EA580C;
   --naranja-oscuro: #C2410C;
@@ -140,6 +140,33 @@ dialog h2 { margin-top: 0; }
   margin: 0.5rem 0;
 }
 .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+/* v0.2: directorio, avisos y página del equipo */
+.aviso-alerta { background: #FEF3C7; border: 1px solid #B45309; color: #78350F; }
+.negocios { list-style: none; margin: 0; padding: 0; }
+.negocio { padding: 0; }
+.negocio-enlace { display: block; padding: 1rem; color: inherit; text-decoration: none; border-radius: 0.9rem; }
+.negocio-enlace:hover { background: #FFF7ED; }
+.negocio-enlace:focus-visible { outline: 3px solid var(--marino); outline-offset: 2px; }
+.negocio-nombre { margin: 0 0 0.2rem; font-size: 1.15rem; color: var(--cafe); }
+.negocio-ver { margin-top: 0.6rem; }
+.volver { display: inline-block; margin: 0.25rem 0; color: var(--naranja-oscuro); font-weight: 600; text-decoration: none; padding: 0.4rem 0; }
+.volver:hover { text-decoration: underline; }
+.pie a { color: var(--naranja-oscuro); }
+.boton-principal:disabled { background: var(--borde); color: var(--gris); cursor: not-allowed; }
+input[type="text"], input[type="number"], input[type="date"], input[type="tel"], select {
+  font: inherit; width: 100%; padding: 0.55rem; border: 1px solid var(--gris);
+  border-radius: 0.5rem; background: var(--blanco); color: var(--marino);
+}
+input:focus-visible, select:focus-visible { outline: 3px solid var(--marino); outline-offset: 2px; }
+.fila-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.casilla { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; margin: 0.5rem 0; }
+details summary { margin: 0.5rem 0; }
+.casilla input { width: 1.25rem; height: 1.25rem; }
+.editor-platillo { border: 1px solid var(--borde); border-radius: 0.7rem; padding: 0.7rem; margin: 0.6rem 0; background: #F8FAFC; }
+.editor-platillo .fila-campos { grid-template-columns: 2fr 1fr; }
+.salida { width: 100%; min-height: 12rem; font-family: Consolas, "Courier New", monospace; font-size: 0.8rem; }
+.cronometro { font-size: 1.6rem; font-weight: 700; color: var(--cafe); margin: 0.25rem 0; }
+.ok-texto { color: var(--verde); font-weight: 600; }
 [hidden] { display: none !important; }
 @media (min-width: 40rem) {
   main { padding-top: 1.5rem; }

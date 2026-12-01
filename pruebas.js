@@ -113,4 +113,115 @@ prueba("estado de la oferta: hoy o sin confirmar", () => {
   assert.strictEqual(L.estadoOferta("2026-11-30", "10:30", ahora).estado, "sin-confirmar");
 });
 
+// ---------------- v0.2 ----------------
+const vm = require("vm");
+const fs = require("fs");
+
+prueba("folio con formato FL-N01-XXXX y sin caracteres ambiguos", () => {
+  let i = 0;
+  const seq = [0, 0.5, 0.99, 0.25];
+  const f = L.generarFolio("n01", () => seq[i++]);
+  assert.match(f, /^FL-N01-[2-9A-HJKMNP-Z]{4}$/);
+  for (let k = 0; k < 200; k++) assert.match(L.generarFolio("N02"), /^FL-N02-[2-9A-HJKMNP-Z]{4}$/);
+});
+
+prueba("el mensaje lleva el folio antes de despedirse", () => {
+  const m = L.armarMensaje({ lineas: [mole, horchata], hora: "14:00", nota: "sin cebolla.", folio: "FL-N01-7K2Q" });
+  const filas = m.split("\n");
+  assert.strictEqual(filas[filas.length - 2], "Folio: FL-N01-7K2Q");
+  assert.strictEqual(filas[filas.length - 1], "¡Gracias!");
+  assert.ok(m.includes("Total: $125"));
+});
+
+prueba("negocio cerrado hoy no acepta pedidos", () => {
+  const v = L.validarPedido({ lineas: [mole], hora: "14:00", nota: "", horario, abierto: false });
+  assert.ok(v.errores.includes("El negocio no abre hoy. Intenta otro día."));
+});
+
+prueba("buscar negocio por código sin importar mayúsculas", () => {
+  const lista = [{ codigo: "N01" }, { codigo: "N02" }];
+  assert.strictEqual(L.buscarNegocio(lista, "n02").codigo, "N02");
+  assert.strictEqual(L.buscarNegocio(lista, "N09"), null);
+  assert.strictEqual(L.buscarNegocio(lista, ""), null);
+});
+
+prueba("estado del negocio: demo, hoy, sin confirmar y cerrado", () => {
+  const ahora = new Date(2026, 11, 1, 12, 0, 0);
+  const base = { fecha: "2026-12-01", actualizado: "09:10", abierto: true };
+  assert.strictEqual(L.estadoNegocio({ ...base, demo: true }, ahora).estado, "demo");
+  assert.strictEqual(L.estadoNegocio(base, ahora).estado, "hoy");
+  assert.strictEqual(L.estadoNegocio({ ...base, fecha: "2026-11-30" }, ahora).estado, "sin-confirmar");
+  assert.strictEqual(L.estadoNegocio({ ...base, abierto: false }, ahora).estado, "cerrado");
+});
+
+prueba("leer mensaje del negocio: precios, agotados y precio anterior", () => {
+  const anteriores = [{ id: "pozole", nombre: "Pozole", precio: 60, descripcion: "Caldo", disponible: true }];
+  const r = L.leerMensajeNegocio("- Mole rojo 55\nPozole\nTamales $35 agotado\nAgua de Jamaica: 15.50 pesos", anteriores);
+  assert.strictEqual(r.igualQueAyer, false);
+  assert.deepStrictEqual(r.platillos.map((p) => [p.nombre, p.precio, p.disponible]), [
+    ["Mole rojo", 55, true], ["Pozole", 60, true], ["Tamales", 35, false], ["Agua de Jamaica", 15.5, true]
+  ]);
+  assert.strictEqual(r.platillos[1].descripcion, "Caldo");
+  assert.deepStrictEqual(r.avisos, []);
+});
+
+prueba("leer mensaje: «igual que ayer» conserva la oferta y avisa precios faltantes", () => {
+  const anteriores = [{ id: "pozole", nombre: "Pozole", precio: 60, descripcion: "", disponible: true }];
+  const r = L.leerMensajeNegocio("Buenos días, igual que ayer", anteriores);
+  assert.strictEqual(r.igualQueAyer, true);
+  assert.strictEqual(r.platillos[0].precio, 60);
+  const s = L.leerMensajeNegocio("Chiles rellenos", []);
+  assert.ok(s.avisos[0].includes("Falta el precio"));
+});
+
+const negocioOk = {
+  codigo: "N01", nombre: "Cocina", fecha: "2026-12-01", actualizado: "10:00", whatsapp: "",
+  horario: { abre: "11:00", cierra: "18:00" }, abierto: true,
+  platillos: [{ nombre: "Mole rojo", precio: 55 }, { nombre: "Pozole", precio: 60 }]
+};
+
+prueba("validar oferta: correcta y con errores típicos", () => {
+  assert.deepStrictEqual(L.validarOferta(negocioOk), { ok: true, errores: [] });
+  const malo = { ...negocioOk, whatsapp: "123", horario: { abre: "18:00", cierra: "11:00" },
+    platillos: [{ nombre: "Mole", precio: 0 }, { nombre: "mole", precio: 5 }, { nombre: "", precio: 10 }] };
+  const v = L.validarOferta(malo);
+  assert.strictEqual(v.ok, false);
+  assert.ok(v.errores.some((e) => e.includes("WhatsApp")));
+  assert.ok(v.errores.some((e) => e.includes("horario")));
+  assert.ok(v.errores.some((e) => e.includes("mayor que 0")));
+  assert.ok(v.errores.some((e) => e.includes("repetido")));
+  assert.ok(v.errores.some((e) => e.includes("no tiene nombre")));
+});
+
+prueba("menu.js generado se puede volver a leer igual", () => {
+  const datos = { version: "v0.2", negocios: [negocioOk] };
+  const ctx = { window: {} };
+  vm.runInNewContext(L.serializarMenu(datos), ctx);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.window.FOODLOCAL)), datos);
+});
+
+prueba("menu.js publicado es válido: cada negocio pasa la revisión", () => {
+  const ctx = { window: {} };
+  vm.runInNewContext(fs.readFileSync(__dirname + "/menu.js", "utf8"), ctx);
+  const negocios = ctx.window.FOODLOCAL.negocios;
+  assert.ok(negocios.length >= 1);
+  negocios.forEach((n) => assert.deepStrictEqual(L.validarOferta(n), { ok: true, errores: [] }, n.codigo));
+  assert.strictEqual(new Set(negocios.map((n) => n.codigo)).size, negocios.length);
+});
+
+prueba("fila de bitácora: uso, con ayuda y día no elegible", () => {
+  const base = { codigo: "N01", dia: 2, fecha: "2026-12-02", abierto: true, minutos: 6 };
+  assert.strictEqual(L.filaBitacora({ ...base, horaMensaje: "09:40", pedidoPorEquipo: false }), "N01,2,2026-12-02,Sí,Sí,No,6,,,");
+  assert.strictEqual(L.filaBitacora({ ...base, horaMensaje: "09:40", pedidoPorEquipo: true }), "N01,2,2026-12-02,Sí,No,Sí,6,,,");
+  assert.strictEqual(L.filaBitacora({ ...base, horaMensaje: "12:30", pedidoPorEquipo: false }), "N01,2,2026-12-02,Sí,No,No,6,,,");
+  assert.strictEqual(L.filaBitacora({ ...base, abierto: false, horaMensaje: "", minutos: 1 }), "N01,2,2026-12-02,No,No,No,1,,,");
+  assert.strictEqual(L.ENCABEZADO_BITACORA.split(",").length, 10);
+});
+
+prueba("minutos de publicación redondeados hacia arriba", () => {
+  assert.strictEqual(L.minutosEntre(0, 61000), 2);
+  assert.strictEqual(L.minutosEntre(0, 60000), 1);
+  assert.strictEqual(L.minutosEntre(5, 5), 0);
+});
+
 console.log("\n" + pasadas + " pruebas pasadas" + (process.exitCode ? " (hay fallas)" : " · todo en orden"));
