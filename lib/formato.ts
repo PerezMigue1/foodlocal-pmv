@@ -98,6 +98,28 @@ export function estaCerrado(e: EstadoPedido): boolean {
   return e === "entregado" || e === "cancelado";
 }
 
+// Texto del pedido para WhatsApp (mismo formato que la v0.1); el folio se agrega al confirmar.
+export function armarMensaje(d: {
+  lineas: { nombre: string; precio: number; cantidad: number }[];
+  hora: string;
+  nota?: string;
+  folio?: string;
+}): string {
+  const partes = ["¡Hola! Pedido desde FoodLocal:"];
+  for (const l of d.lineas) partes.push(`• ${l.cantidad}x ${l.nombre} (${formatoPesos(Number(l.precio) * l.cantidad)})`);
+  partes.push(`Total: ${formatoPesos(totalCarrito(d.lineas))}`, `Recoger a las ${d.hora}`);
+  const nota = String(d.nota ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_NOTA);
+  if (nota) partes.push(`Nota: ${nota}`);
+  if (d.folio) partes.push(`Folio: ${d.folio}`);
+  partes.push("¡Gracias!");
+  return partes.join("\n");
+}
+
+// Enlace de WhatsApp con el mensaje escrito. Sin número válido, WhatsApp deja elegir el contacto.
+export function urlWhatsApp(numero: string | null, texto: string): string {
+  return enlaceWhatsApp(numero, texto) ?? "https://wa.me/?text=" + encodeURIComponent(texto);
+}
+
 // Enlace simple de WhatsApp para escribirle al negocio (sin integración).
 export function enlaceWhatsApp(numero: string | null, texto: string): string | null {
   const d = String(numero ?? "").replace(/\D/g, "");

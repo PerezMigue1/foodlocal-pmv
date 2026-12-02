@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  aMinutos, enlaceWhatsApp, estaCerrado, formatoPesos, hhmm, horaSugerida, mensajeError,
+  aMinutos, armarMensaje, enlaceWhatsApp, urlWhatsApp, estaCerrado, formatoPesos, hhmm, horaSugerida, mensajeError,
   ofertaDeHoy, siguienteEstado, totalCarrito,
 } from "../lib/formato.ts";
 
@@ -57,4 +57,17 @@ test("mensajes de error en español", () => {
   assert.equal(mensajeError({ message: "Invalid login credentials" }), "Correo o contraseña incorrectos.");
   assert.equal(mensajeError({ message: "duplicate key value violates unique constraint \"platillo_unico\"" }), "Ya tienes un platillo con ese nombre.");
   assert.equal(mensajeError({ message: "El negocio no abre hoy. Intenta otro día." }), "El negocio no abre hoy. Intenta otro día.");
+});
+
+test("mensaje del pedido igual al de la v0.1, con folio al confirmar", () => {
+  const lineas = [{ nombre: "Mole rojo", precio: 55, cantidad: 2 }, { nombre: "Agua de horchata", precio: 15, cantidad: 1 }];
+  const base = ["¡Hola! Pedido desde FoodLocal:", "• 2x Mole rojo ($110)", "• 1x Agua de horchata ($15)", "Total: $125", "Recoger a las 14:00", "Nota: sin cebolla."];
+  assert.equal(armarMensaje({ lineas, hora: "14:00", nota: "  sin \n cebolla. " }), [...base, "¡Gracias!"].join("\n"));
+  assert.equal(armarMensaje({ lineas, hora: "14:00", nota: "sin cebolla.", folio: "FL-ABC123" }), [...base, "Folio: FL-ABC123", "¡Gracias!"].join("\n"));
+  assert.ok(!armarMensaje({ lineas, hora: "14:00", nota: "   " }).includes("Nota:"));
+});
+
+test("enlace para abrir WhatsApp con o sin número del negocio", () => {
+  assert.equal(urlWhatsApp(null, "Hola a"), "https://wa.me/?text=Hola%20a");
+  assert.equal(urlWhatsApp("7711234567", "Hola"), "https://wa.me/527711234567?text=Hola");
 });

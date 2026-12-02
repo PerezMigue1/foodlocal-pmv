@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
-  MAX_CANTIDAD, MAX_NOTA, aMinutos, enlaceWhatsApp, formatoPesos, hhmm, horaSugerida,
-  mensajeError, minutosAhoraMexico, totalCarrito,
+  MAX_CANTIDAD, MAX_NOTA, aMinutos, armarMensaje, enlaceWhatsApp, formatoPesos, hhmm, horaSugerida,
+  mensajeError, minutosAhoraMexico, totalCarrito, urlWhatsApp,
 } from "@/lib/formato";
 import type { Platillo } from "@/lib/tipos";
 
@@ -22,6 +22,7 @@ interface NegocioPedido {
 }
 
 interface Confirmacion { folio: string; total: number; hora: string }
+interface Vista { mensaje: string; total: number; hora: string; folio?: string }
 
 export default function MenuYCarrito({
   negocio, platillos, conSesion, children,
@@ -33,6 +34,10 @@ export default function MenuYCarrito({
   const [errores, setErrores] = useState<string[]>([]);
   const [enviando, setEnviando] = useState(false);
   const [listo, setListo] = useState<Confirmacion | null>(null);
+  const [vista, setVista] = useState<Vista | null>(null);
+  const [errorVista, setErrorVista] = useState("");
+  const [copia, setCopia] = useState("");
+  const dialogo = useRef<HTMLDialogElement>(null);
 
   // Hora sugerida y carrito guardado (si la persona tuvo que iniciar sesión).
   useEffect(() => {
@@ -92,12 +97,36 @@ export default function MenuYCarrito({
     window.location.href = "/ingresar?siguiente=" + encodeURIComponent("/negocio/" + negocio.id);
   }
 
-  async function enviar(ev: React.FormEvent) {
+  function abrirDialogo() {
+    const d = dialogo.current;
+    if (d && !d.open) {
+      if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+    }
+  }
+
+  function cerrarDialogo() {
+    const d = dialogo.current;
+    if (d?.open) {
+      if (typeof d.close === "function") d.close(); else d.removeAttribute("open");
+    }
+  }
+
+  // Paso 1: vista previa del mensaje (todavía no se guarda nada).
+  function enviar(ev: React.FormEvent) {
     ev.preventDefault();
     const e = validar();
     setErrores(e);
     if (e.length) return;
+    setErrorVista("");
+    setCopia("");
+    setVista({ mensaje: armarMensaje({ lineas, hora, nota }), total, hora });
+    abrirDialogo();
+  }
+
+  // Paso 2: confirmar. El pedido se guarda en la base y el mensaje recibe su folio.
+  async function confirmar() {
     setEnviando(true);
+    setErrorVista("");
     const supabase = createClient();
     const { data, error } = await supabase.rpc("crear_pedido", {
       p_negocio: negocio.id,
@@ -107,13 +136,32 @@ export default function MenuYCarrito({
     });
     setEnviando(false);
     if (error) {
-      setErrores([mensajeError(error)]);
+      setErrorVista(mensajeError(error));
       return;
     }
     const fila = (Array.isArray(data) ? data[0] : data) as { folio: string; total: number };
-    setListo({ folio: fila.folio, total: Number(fila.total), hora });
+    setVista({ mensaje: armarMensaje({ lineas, hora, nota, folio: fila.folio }), total: Number(fila.total), hora, folio: fila.folio });
     setCantidades({});
     setNota("");
+  }
+
+  // Al cerrar la ventana: si ya se confirmó, queda el aviso de pedido enviado.
+  function alCerrar() {
+    if (vista?.folio) setListo({ folio: vista.folio, total: vista.total, hora: vista.hora });
+    setVista(null);
+    setErrorVista("");
+  }
+
+  function copiar() {
+    if (!vista) return;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(vista.mensaje).then(
+        () => setCopia("Mensaje copiado."),
+        () => setCopia("No se pudo copiar. Selecciona el texto y cópialo a mano."),
+      );
+    } else {
+      setCopia("Tu navegador no permite copiar aquí. Selecciona el texto y cópialo a mano.");
+    }
   }
 
   const wa = listo
@@ -203,18 +251,44 @@ export default function MenuYCarrito({
               <div className="aviso aviso-error" role="alert"><ul style={{ margin: 0, paddingLeft: "1.1rem" }}>{errores.map((e) => <li key={e}>{e}</li>)}</ul></div>
             )}
             {conSesion ? (
-              <button type="submit" className="boton boton-principal boton-ancho" disabled={!puedePedir || enviando}>
-                {enviando ? "Enviando pedido…" : "Hacer pedido"}
+              <button type="submit" className="boton boton-principal boton-ancho" disabled={!puedePedir}>
+                Enviar pedido por WhatsApp
               </button>
             ) : (
               <button type="button" className="boton boton-principal boton-ancho" disabled={!puedePedir || lineas.length === 0} onClick={guardarYEntrar}>
                 Entrar para hacer el pedido
               </button>
             )}
-            <p className="ayuda">Pagas directamente en el negocio al recoger.</p>
+            <p className="ayuda">Pagas directamente en el negocio al recoger. Antes de enviarlo verás cómo queda el mensaje.</p>
           </form>
         )}
       </aside>
+
+      <dialog ref={dialogo} aria-labelledby="titulo-vista" onClose={alCerrar}>
+        {vista && (
+          <>
+            <h2 id="titulo-vista" style={{ marginTop: 0 }}>{vista.folio ? "Pedido confirmado" : "Vista previa del mensaje"}</h2>
+            <p>{vista.folio ? <>Tu pedido quedó guardado con el folio <span className="folio">{vista.folio}</span>. Así llegará al WhatsApp del negocio:</> : "Así llegará tu pedido al WhatsApp del negocio."}</p>
+            <pre className="burbuja" tabIndex={0}>{vista.mensaje}</pre>
+            {!negocio.whatsapp && <p className="ayuda">Este negocio no tiene un número publicado: WhatsApp te pedirá elegir el contacto.</p>}
+            {errorVista && <p className="aviso aviso-error" role="alert">{errorVista}</p>}
+            {vista.folio ? (
+              <div className="acciones">
+                <a href={urlWhatsApp(negocio.whatsapp, vista.mensaje)} target="_blank" rel="noopener noreferrer" className="boton boton-wa">Abrir WhatsApp</a>
+                <button type="button" className="boton boton-sec" onClick={copiar}>Copiar mensaje</button>
+                <Link href="/mis-pedidos" className="boton boton-sec">Ver mis pedidos</Link>
+                <button type="button" className="boton boton-sec" onClick={cerrarDialogo}>Cerrar</button>
+              </div>
+            ) : (
+              <div className="acciones">
+                <button type="button" className="boton boton-principal" onClick={confirmar} disabled={enviando}>{enviando ? "Guardando pedido…" : "Confirmar pedido"}</button>
+                <button type="button" className="boton boton-sec" onClick={cerrarDialogo} disabled={enviando}>Modificar pedido</button>
+              </div>
+            )}
+            {copia && <p className="ayuda" role="status">{copia}</p>}
+          </>
+        )}
+      </dialog>
     </div>
   );
 }
