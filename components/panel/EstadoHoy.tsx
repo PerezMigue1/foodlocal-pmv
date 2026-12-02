@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { mensajeError } from "@/lib/formato";
 
 export default function EstadoHoy({
-  abiertoHoy, actualizadaHoy, ultima, negocioId,
-}: { abiertoHoy: boolean; actualizadaHoy: boolean; ultima: string | null; negocioId: string }) {
+  abiertoHoy, actualizadaHoy, ultima, negocioId, comoAdmin = false,
+}: { abiertoHoy: boolean; actualizadaHoy: boolean; ultima: string | null; negocioId: string; comoAdmin?: boolean }) {
   const router = useRouter();
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +34,7 @@ export default function EstadoHoy({
         {ultima ? `Última actualización: ${ultima}.` : "Aún no actualizas tu menú."} Al cambiar un platillo el menú queda confirmado; si hoy es igual que ayer, solo confírmalo.
       </p>
       <div className="acciones">
-        <button type="button" className="boton boton-principal" disabled={ocupado || !abiertoHoy} onClick={() => ejecutar(() => supabase.rpc("confirmar_oferta"))}>
+        <button type="button" className="boton boton-principal" disabled={ocupado || !abiertoHoy} onClick={() => ejecutar(() => supabase.rpc("confirmar_oferta", comoAdmin ? { p_negocio: negocioId } : {}))}>
           Confirmar menú de hoy
         </button>
         <button

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { exigirRol } from "@/lib/sesion";
 import { CLASE_ESTADO, TEXTO_ESTADO, fechaHoraMexico, fechaMexico, formatoPesos, ofertaDeHoy } from "@/lib/formato";
 import type { EstadoPedido, Negocio, Perfil } from "@/lib/tipos";
-import AccionNegocio from "@/components/admin/AccionNegocio";
+import AccionesEstadoNegocio from "@/components/admin/AccionesEstadoNegocio";
 import Refrescar from "@/components/Refrescar";
 
 export const metadata: Metadata = { title: "Administración" };
@@ -14,6 +14,7 @@ type NegocioAdmin = Negocio & { perfiles: { nombre: string } | null };
 type PedidoAdmin = { id: string; folio: string; total: number; estado: EstadoPedido; creado_en: string; negocio_id: string; negocios: { nombre: string } | null; perfiles: { nombre: string } | null };
 
 const ETIQUETA_NEGOCIO = { pendiente: "chip chip-alerta", aprobado: "chip chip-ok", suspendido: "chip chip-no" } as const;
+const TEXTO_NEGOCIO = { pendiente: "En revisión", aprobado: "Publicado", suspendido: "Dado de baja" } as const;
 
 export default async function Admin() {
   await exigirRol(["admin"], "/admin");
@@ -23,7 +24,7 @@ export default async function Admin() {
     supabase.from("negocios").select("*, perfiles(nombre)").order("creado_en", { ascending: false }),
     supabase.from("perfiles").select("id, rol, nombre, telefono"),
     supabase.from("pedidos").select("id, folio, total, estado, creado_en, negocio_id, negocios(nombre), perfiles(nombre)").order("creado_en", { ascending: false }).limit(500),
-    supabase.from("actualizaciones_oferta").select("negocio_id, creado_en").gte("creado_en", hace7),
+    supabase.from("actualizaciones_oferta").select("negocio_id, creado_en").eq("por_admin", false).gte("creado_en", hace7),
   ]);
   const ns = (negocios ?? []) as NegocioAdmin[];
   const ps = (perfiles ?? []) as Perfil[];
@@ -37,7 +38,8 @@ export default async function Admin() {
   const hoy = fechaMexico(new Date());
   const pedidosHoy = pd.filter((p) => fechaMexico(p.creado_en) === hoy).length;
 
-  // H1: días (de los últimos 7) en que cada negocio aprobado actualizó o confirmó su menú.
+  // H1: días (de los últimos 7) en que cada negocio aprobado actualizó o confirmó su menú él mismo
+  // (los cambios hechos por el admin no cuentan).
   const diasPorNegocio = new Map<string, Set<string>>();
   for (const c of cambios ?? []) {
     const s = diasPorNegocio.get(c.negocio_id) ?? new Set<string>();
@@ -67,19 +69,19 @@ export default async function Admin() {
       <div className="tarjeta tabla-env">
         {ns.length === 0 ? <p className="vacio">Aún no se registra ningún negocio.</p> : (
           <table className="tabla">
-            <thead><tr><th>Negocio</th><th>Responsable</th><th>Estado</th><th>Menú</th><th>Días con menú (7)</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Negocio</th><th>Responsable</th><th>Estado</th><th>Menú</th><th>Días con menú (7, por el negocio)</th><th>Acciones</th></tr></thead>
             <tbody>
               {ns.map((n) => (
                 <tr key={n.id}>
-                  <td><Link href={`/negocio/${n.id}`}>{n.nombre}</Link><div className="ayuda">{n.giro}</div></td>
+                  <td><Link href={`/admin/negocios/${n.id}`}><b>{n.nombre}</b></Link><div className="ayuda">{n.giro}</div><Link href={`/negocio/${n.id}`} className="ayuda">Ver como cliente</Link></td>
                   <td>{n.perfiles?.nombre ?? ""}</td>
-                  <td><span className={ETIQUETA_NEGOCIO[n.estado]}>{n.estado}</span></td>
+                  <td><span className={ETIQUETA_NEGOCIO[n.estado]}>{TEXTO_NEGOCIO[n.estado]}</span></td>
                   <td>{!n.abierto_hoy ? <span className="chip chip-no">Hoy no abre</span> : ofertaDeHoy(n.oferta_actualizada_en) ? <span className="chip chip-ok">Hoy</span> : <span className="chip chip-alerta">Sin confirmar</span>}</td>
                   <td>{diasPorNegocio.get(n.id)?.size ?? 0} de 7</td>
                   <td>
                     <div className="acciones" style={{ marginTop: 0 }}>
-                      {n.estado !== "aprobado" && <AccionNegocio negocioId={n.id} estado="aprobado" texto="Aprobar" clase="boton boton-principal" />}
-                      {n.estado === "aprobado" && <AccionNegocio negocioId={n.id} estado="suspendido" texto="Suspender" clase="boton boton-peligro" confirmar={`¿Suspender ${n.nombre}? Dejará de verse para los clientes.`} />}
+                      <Link href={`/admin/negocios/${n.id}`} className="boton boton-sec">Administrar</Link>
+                      <AccionesEstadoNegocio id={n.id} nombre={n.nombre} estado={n.estado} />
                     </div>
                   </td>
                 </tr>

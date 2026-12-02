@@ -12,7 +12,7 @@ export default async function Encabezado() {
         </Link>
         <nav className="nav" aria-label="Principal">
           <Link href="/">Negocios</Link>
-          {perfil && <Link href="/mis-pedidos">Mis pedidos</Link>}
+          {perfil && perfil.rol !== "admin" && <Link href="/mis-pedidos">Mis pedidos</Link>}
           {perfil?.rol === "negocio" && <Link href="/panel">Mi negocio</Link>}
           {perfil?.rol === "admin" && <Link href="/admin">Administración</Link>}
           {perfil ? (

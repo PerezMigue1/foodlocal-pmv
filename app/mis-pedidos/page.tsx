@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 type PedidoCliente = Pedido & { negocios: { nombre: string; direccion: string } | null; pedido_detalle: DetallePedido[] };
 
 export default async function MisPedidos() {
-  const perfil = await exigirRol(["cliente", "negocio", "admin"], "/mis-pedidos");
+  const perfil = await exigirRol(["cliente", "negocio"], "/mis-pedidos");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("pedidos")

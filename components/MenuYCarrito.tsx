@@ -18,6 +18,7 @@ interface NegocioPedido {
   whatsapp: string | null;
   aprobado: boolean;
   propio: boolean;
+  esAdmin: boolean;
 }
 
 interface Confirmacion { folio: string; total: number; hora: string }
@@ -60,7 +61,7 @@ export default function MenuYCarrito({
   );
   const total = totalCarrito(lineas);
   const sinTiempoHoy = horaSugerida(negocio.abre, negocio.cierra, minutosAhoraMexico()) === null;
-  const puedePedir = negocio.aprobado && negocio.abierto_hoy && !negocio.propio;
+  const puedePedir = negocio.aprobado && negocio.abierto_hoy && !negocio.propio && !negocio.esAdmin;
 
   function cambiar(id: string, delta: number) {
     setErrores([]);
@@ -169,6 +170,9 @@ export default function MenuYCarrito({
             <h2 style={{ marginTop: 0 }}>Tu pedido</h2>
             {!negocio.abierto_hoy && <p className="aviso aviso-alerta">El negocio avisó que hoy no abre. Puedes ver el menú, pero no pedir.</p>}
             {negocio.propio && <p className="aviso aviso-info">Este es tu negocio. Los pedidos se hacen desde la cuenta de un cliente.</p>}
+            {negocio.esAdmin && (
+              <p className="aviso aviso-info">Las cuentas de administrador no hacen pedidos. <Link href={`/admin/negocios/${negocio.id}`}>Administrar este negocio</Link></p>
+            )}
             {puedePedir && sinTiempoHoy && <p className="aviso aviso-alerta">Por hoy ya no da tiempo de recoger en el horario del negocio.</p>}
             {lineas.length === 0 && <p className="vacio">Aún no agregas platillos.</p>}
             <ul className="lineas">

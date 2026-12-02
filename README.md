@@ -12,7 +12,7 @@ Proyecto Integradora · UTHH · Bina 01, Grupo B.
 |---|---|---|
 | Cliente | Se registra en **Entrar > Crear cuenta > Pedir comida** | Ve negocios y menús, hace pedidos (se guardan en la base), ve el estado en **Mis pedidos** y puede cancelar mientras el negocio no lo prepara. |
 | Negocio | Se registra en **Crear cuenta > Vender comida** | En **Mi negocio**: menú (agregar, editar, agotar, quitar), confirmar el menú del día, "hoy no abro", datos y horario, y atiende pedidos: preparando, listo para recoger, entregado o cancelado. Queda **en revisión** hasta que el admin lo aprueba. |
-| Admin | Solo se asigna desde la base (ver abajo) | En **Administración**: aprueba o suspende negocios, ve indicadores, pedidos y usuarios. |
+| Admin | Solo se asigna desde la base (ver abajo) | En **Administración**: aprueba, da de baja o reactiva negocios; en **Administrar** de cada negocio edita su menú, su horario y sus datos, confirma su menú o marca "hoy no abre" (por si el negocio no lo hace) y ve sus pedidos en solo lectura. Ve indicadores, pedidos y usuarios. **No hace pedidos.** |
 
 Nadie puede darse el rol de admin al registrarse ni cambiar su propio rol: el perfil se crea con un trigger y el rol no tiene permiso de edición.
 
@@ -25,7 +25,9 @@ Nadie puede darse el rol de admin al registrarse ni cambiar su propio rol: el pe
 - RLS en todas las tablas. Cada cliente ve solo sus pedidos; cada negocio solo los suyos y el nombre de quien pidió.
 - Los pedidos se crean únicamente con la función `crear_pedido`, que toma precios de la base, rechaza agotados, cantidades fuera de 1 a 10, horas fuera de horario o ya pasadas, negocios no aprobados o cerrados hoy, y pedidos a tu propio negocio.
 - Los estados cambian solo con `cambiar_estado_pedido` (negocio: avanza o cancela; cliente: cancela si está "recibido"; admin: todo).
-- Solo el admin aprueba negocios (`admin_estado_negocio`). El negocio no puede cambiar su propio estado.
+- Solo el admin aprueba, da de baja o reactiva negocios (`admin_estado_negocio`). El negocio no puede cambiar su propio estado.
+- El admin puede editar el menú y los datos de cualquier negocio; un negocio solo los suyos. El admin no puede crear pedidos (lo rechaza `crear_pedido`).
+- Los cambios hechos por el admin quedan marcados (`por_admin`) y no cuentan en la métrica H1.
 - Cada cambio del menú y cada confirmación quedan en `actualizaciones_oferta` (métrica H1 del experimento: días-negocio con menú actualizado).
 - En el código solo está la llave **publicable** de Supabase, que es pública por diseño. No hay llaves secretas.
 
@@ -57,6 +59,7 @@ Abre http://localhost:3000. `npm run build` compila la versión de producción.
 | `/mis-pedidos` | `app/mis-pedidos/page.tsx` |
 | `/panel` negocio | `app/panel/page.tsx`, `components/panel/*` |
 | `/admin` | `app/admin/page.tsx`, `components/admin/*` |
+| `/admin/negocios/[id]` administrar un negocio | `app/admin/negocios/[id]/page.tsx` |
 | Sesión | `proxy.ts`, `lib/supabase/*`, `lib/sesion.ts` |
 | Reglas puras y pruebas | `lib/formato.ts`, `scripts/pruebas.test.ts` |
 | Colores | `app/colores.css` (solo colores) |

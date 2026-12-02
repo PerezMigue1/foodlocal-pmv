@@ -47,6 +47,7 @@ export default async function PaginaNegocio({ params }: { params: Promise<{ id: 
           whatsapp: negocio.whatsapp,
           aprobado: negocio.estado === "aprobado",
           propio: perfil?.id === negocio.propietario_id,
+          esAdmin: perfil?.rol === "admin",
         }}
         platillos={platillos}
         conSesion={!!perfil}
