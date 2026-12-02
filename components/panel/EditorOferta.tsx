@@ -109,7 +109,9 @@ export default function EditorOferta({ negocio, platillos }: { negocio: Negocio;
       }
       const disponibles = filas.filter((f) => f.disponible).length;
       const hora = new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
-      setResultado(`Listo: ${filas.length} platillos (${disponibles} disponibles, ${filas.length - disponibles} agotados), oferta guardada a las ${hora}. Los clientes ya la ven.`);
+      const agotados = filas.length - disponibles;
+      const pl = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+      setResultado(`Listo: ${pl(filas.length, "platillo", "platillos")} (${pl(disponibles, "disponible", "disponibles")}, ${pl(agotados, "agotado", "agotados")}), oferta guardada a las ${hora}. Los clientes ya la ven.`);
       router.refresh();
     } catch (err) {
       setErrores([mensajeError(err)]);
