@@ -28,7 +28,8 @@ export default async function PaginaNegocio({ params }: { params: Promise<{ id: 
   const [negocio, perfil] = await Promise.all([cargar(id), obtenerPerfil()]);
   if (!negocio) notFound();
 
-  const platillos = [...negocio.platillos].sort((a, b) => Number(b.disponible) - Number(a.disponible) || a.nombre.localeCompare(b.nombre));
+  // Mismo orden en que el negocio dio de alta sus platillos (como en su oferta).
+  const platillos = [...negocio.platillos].sort((a, b) => String(a.creado_en ?? "").localeCompare(String(b.creado_en ?? "")));
   const hoy = ofertaDeHoy(negocio.oferta_actualizada_en);
 
   return (
@@ -48,22 +49,30 @@ export default async function PaginaNegocio({ params }: { params: Promise<{ id: 
           aprobado: negocio.estado === "aprobado",
           propio: perfil?.id === negocio.propietario_id,
           esAdmin: perfil?.rol === "admin",
+          demo: negocio.demo,
         }}
         platillos={platillos}
         conSesion={!!perfil}
       >
+        {negocio.demo && (
+          <p className="aviso aviso-info">
+            <strong>Datos de demostración.</strong> El negocio, los platillos y los precios son de ejemplo para probar el recorrido. No se cobra nada y no se guarda tu pedido.
+          </p>
+        )}
         <section className="tarjeta">
           <h1>{negocio.nombre}</h1>
           {negocio.giro && <p className="giro">{negocio.giro}</p>}
-          {!negocio.abierto_hoy ? (
+          {negocio.demo ? (
+            <span className="chip chip-demo">Oferta de demostración</span>
+          ) : !negocio.abierto_hoy ? (
             <span className="chip chip-no">Hoy no abre</span>
           ) : hoy ? (
-            <span className="chip chip-ok">Menú actualizado hoy</span>
+            <span className="chip chip-ok">Oferta actualizada hoy</span>
           ) : (
-            <span className="chip chip-alerta">Menú sin confirmar hoy</span>
+            <span className="chip chip-alerta">Sin confirmar: la oferta no se ha actualizado hoy</span>
           )}
-          <p className="dato"><b>Horario:</b> {negocio.dias}, de {hhmm(negocio.abre)} a {hhmm(negocio.cierra)} h</p>
-          {negocio.direccion && <p className="dato"><b>Dirección:</b> {negocio.direccion}</p>}
+          <p className="dato"><span className="dato-etiqueta">Horario</span> {negocio.dias}, de {hhmm(negocio.abre)} a {hhmm(negocio.cierra)} h</p>
+          {negocio.direccion && <p className="dato"><span className="dato-etiqueta">Dirección</span> {negocio.direccion}</p>}
         </section>
       </MenuYCarrito>
     </>

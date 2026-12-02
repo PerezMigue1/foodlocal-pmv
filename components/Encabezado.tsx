@@ -7,9 +7,12 @@ export default async function Encabezado() {
   return (
     <header className="encabezado">
       <div className="encabezado-in">
-        <Link href="/" className="marca">
-          Food<span>Local</span>
-        </Link>
+        <div className="marca-bloque">
+          <Link href="/" className="marca">
+            Food<span>Local</span>
+          </Link>
+          <p className="lema">Menú del día con pedido por WhatsApp</p>
+        </div>
         <nav className="nav" aria-label="Principal">
           <Link href="/">Negocios</Link>
           {perfil && perfil.rol !== "admin" && <Link href="/mis-pedidos">Mis pedidos</Link>}

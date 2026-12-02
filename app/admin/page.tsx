@@ -31,7 +31,8 @@ export default async function Admin() {
   const pd = (pedidos ?? []) as unknown as PedidoAdmin[];
 
   const porRol = (r: string) => ps.filter((p) => p.rol === r).length;
-  const aprobados = ns.filter((n) => n.estado === "aprobado");
+  // La demostración no cuenta en los indicadores.
+  const aprobados = ns.filter((n) => n.estado === "aprobado" && !n.demo);
   const pendientes = ns.filter((n) => n.estado === "pendiente");
   const entregados = pd.filter((p) => p.estado === "entregado");
   const vendido = entregados.reduce((s, p) => s + Number(p.total), 0);
@@ -73,11 +74,11 @@ export default async function Admin() {
             <tbody>
               {ns.map((n) => (
                 <tr key={n.id}>
-                  <td><Link href={`/admin/negocios/${n.id}`}><b>{n.nombre}</b></Link><div className="ayuda">{n.giro}</div><Link href={`/negocio/${n.id}`} className="ayuda">Ver como cliente</Link></td>
+                  <td><Link href={`/admin/negocios/${n.id}`}><b>{n.nombre}</b></Link>{n.demo && <> <span className="chip chip-demo">Demostración</span></>}<div className="ayuda">{n.giro}</div><Link href={`/negocio/${n.id}`} className="ayuda">Ver como cliente</Link></td>
                   <td>{n.perfiles?.nombre ?? ""}</td>
                   <td><span className={ETIQUETA_NEGOCIO[n.estado]}>{TEXTO_NEGOCIO[n.estado]}</span></td>
                   <td>{!n.abierto_hoy ? <span className="chip chip-no">Hoy no abre</span> : ofertaDeHoy(n.oferta_actualizada_en) ? <span className="chip chip-ok">Hoy</span> : <span className="chip chip-alerta">Sin confirmar</span>}</td>
-                  <td>{diasPorNegocio.get(n.id)?.size ?? 0} de 7</td>
+                  <td>{n.demo ? "No cuenta" : `${diasPorNegocio.get(n.id)?.size ?? 0} de 7`}</td>
                   <td>
                     <div className="acciones" style={{ marginTop: 0 }}>
                       <Link href={`/admin/negocios/${n.id}`} className="boton boton-sec">Administrar</Link>

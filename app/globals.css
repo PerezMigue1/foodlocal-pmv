@@ -17,10 +17,12 @@ h3 { font-size: 1.05rem; margin: 0; }
 
 /* ---------- estructura ---------- */
 .encabezado { background: var(--blanco); border-bottom: 3px solid var(--naranja); }
-.encabezado-in { max-width: 64rem; margin: 0 auto; padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-.marca { font-size: 1.5rem; font-weight: 700; color: var(--marino); text-decoration: none; margin-right: auto; }
+.encabezado-in { max-width: 64rem; margin: 0 auto; padding: 0.75rem 1rem 0.4rem; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+.marca-bloque { text-align: center; }
+.marca { font-size: 1.6rem; font-weight: 700; color: var(--marino); text-decoration: none; }
+.lema { margin: 0; color: var(--gris); font-size: 0.95rem; }
 .marca span { color: var(--naranja); }
-.nav { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: center; }
+.nav { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: center; justify-content: center; }
 .nav a, .nav button { font: inherit; font-weight: 600; font-size: 0.95rem; color: var(--marino); text-decoration: none; padding: 0.5rem 0.7rem; border-radius: 0.5rem; background: none; border: 0; cursor: pointer; min-height: 2.5rem; }
 .nav a:hover, .nav button:hover { background: var(--naranja-suave); }
 .nav .quien { color: var(--gris); font-size: 0.85rem; padding: 0 0.4rem; }
@@ -48,6 +50,8 @@ main { max-width: 64rem; margin: 0 auto; padding: 1rem; }
 .chip-alerta { background: var(--ambar-suave); color: var(--ambar-texto); }
 .chip-info { background: var(--azul-suave); color: var(--azul-texto); }
 .chip-neutro { background: var(--gris-claro); color: var(--gris); }
+.chip-demo { background: var(--naranja-suave); color: var(--cafe); }
+.dato-etiqueta { display: inline-block; min-width: 5rem; font-weight: 600; color: var(--gris); }
 
 .boton { font: inherit; font-weight: 600; border: 0; border-radius: 0.6rem; padding: 0.6rem 1rem; min-height: 2.75rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
 .boton:disabled { background: var(--borde) !important; color: var(--gris) !important; cursor: not-allowed; }
@@ -63,6 +67,9 @@ main { max-width: 64rem; margin: 0 auto; padding: 1rem; }
   outline: 3px solid var(--marino); outline-offset: 2px;
 }
 .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.acciones-columna { flex-direction: column; align-items: flex-start; }
+.pasos { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+summary { cursor: pointer; font-weight: 600; }
 
 /* ---------- formularios ---------- */
 .campo { margin: 0.7rem 0; }
@@ -125,6 +132,9 @@ input[type="text"], input[type="email"], input[type="password"], input[type="tel
 .tabla-env { overflow-x: auto; }
 .editor { border: 1px solid var(--borde); border-radius: 0.7rem; padding: 0.7rem; margin: 0.6rem 0; background: var(--gris-claro); }
 .editor .fila { grid-template-columns: 2fr 1fr; }
+fieldset.editor { min-width: 0; }
+.subtitulo { color: var(--cafe); font-size: 1.05rem; font-weight: 700; margin: 0.75rem 0 0.4rem; padding: 0; }
+.boton-quitar { background: var(--rojo-suave); color: var(--rojo); border: 1px solid var(--rojo); }
 
 dialog { border: 0; border-radius: 1rem; padding: 1.25rem; width: min(92vw, 30rem); box-shadow: 0 10px 40px rgba(0,0,0,0.35); }
 dialog::backdrop { background: var(--velo); }

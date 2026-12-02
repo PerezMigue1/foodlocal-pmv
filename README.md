@@ -16,6 +16,11 @@ Proyecto Integradora · UTHH · Bina 01, Grupo B.
 
 Nadie puede darse el rol de admin al registrarse ni cambiar su propio rol: el perfil se crea con un trigger y el rol no tiene permiso de edición.
 
+## Negocio de demostración
+"Cocina de Lupita (demostración)" reproduce la oferta de la v0.1 (Mole rojo $55, Enchiladas verdes $45, Pozole $60, Agua de horchata $15 y Tamales oaxaqueños $35 agotado; 11:00 a 18:00). Muestra la franja «Datos de demostración», se prueba **sin cuenta** y **no guarda pedidos**: solo arma el mensaje y abre WhatsApp. No cuenta en los indicadores del admin.
+
+**Ruta de demostración para el docente:** abrir el sitio, entrar a Cocina de Lupita, agregar 2 Mole rojo y 1 Agua de horchata (total $125), dejar la hora en 14:00, escribir «sin cebolla.», tocar **Enviar pedido por WhatsApp** y revisar la vista previa; **Abrir WhatsApp** abre el chat con el texto.
+
 ## Recorrido central
 1. **Entrada:** el cliente abre el sitio, elige un negocio aprobado y agrega platillos al carrito (sin cuenta).
 2. **Acción:** elige la hora de recogida y toca **Entrar para hacer el pedido** o **Hacer pedido**; si no tenía sesión, el carrito se conserva al entrar.

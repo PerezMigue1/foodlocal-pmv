@@ -21,6 +21,7 @@ export interface Negocio {
   whatsapp: string | null;
   abierto_hoy: boolean;
   estado: EstadoNegocio;
+  demo: boolean;
   oferta_actualizada_en: string | null;
   creado_en: string;
 }
@@ -32,6 +33,7 @@ export interface Platillo {
   descripcion: string;
   precio: number;
   disponible: boolean;
+  creado_en?: string;
 }
 
 export interface DetallePedido {

@@ -7,8 +7,7 @@ import type { DetallePedido, Negocio, Pedido, Platillo } from "@/lib/tipos";
 import AccionPedido from "@/components/AccionPedido";
 import Refrescar from "@/components/Refrescar";
 import EstadoHoy from "@/components/panel/EstadoHoy";
-import EditorPlatillos from "@/components/panel/EditorPlatillos";
-import DatosNegocio from "@/components/panel/DatosNegocio";
+import EditorOferta from "@/components/panel/EditorOferta";
 
 export const metadata: Metadata = { title: "Mi negocio" };
 export const dynamic = "force-dynamic";
@@ -26,7 +25,7 @@ export default async function Panel() {
   }
   const n = negocio as Negocio;
   const [{ data: platillos }, { data: pedidos }] = await Promise.all([
-    supabase.from("platillos").select("*").eq("negocio_id", n.id).order("nombre"),
+    supabase.from("platillos").select("*").eq("negocio_id", n.id).order("creado_en"),
     supabase.from("pedidos").select("*, perfiles(nombre, telefono), pedido_detalle(*)").eq("negocio_id", n.id).order("creado_en", { ascending: false }).limit(60),
   ]);
   const lista = (pedidos ?? []) as PedidoNegocio[];
@@ -72,11 +71,7 @@ export default async function Panel() {
         );
       })}
 
-      <h2>Menú</h2>
-      <EditorPlatillos negocioId={n.id} platillos={(platillos ?? []) as Platillo[]} />
-
-      <h2>Datos del negocio</h2>
-      <DatosNegocio negocio={n} />
+      <EditorOferta negocio={n} platillos={(platillos ?? []) as Platillo[]} />
 
       {cerrados.length > 0 && (
         <>

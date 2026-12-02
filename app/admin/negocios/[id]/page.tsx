@@ -6,8 +6,7 @@ import { exigirRol } from "@/lib/sesion";
 import { CLASE_ESTADO, TEXTO_ESTADO, fechaHoraMexico, formatoPesos, hhmm, ofertaDeHoy } from "@/lib/formato";
 import type { DetallePedido, Negocio, Pedido, Platillo } from "@/lib/tipos";
 import EstadoHoy from "@/components/panel/EstadoHoy";
-import EditorPlatillos from "@/components/panel/EditorPlatillos";
-import DatosNegocio from "@/components/panel/DatosNegocio";
+import EditorOferta from "@/components/panel/EditorOferta";
 import AccionesEstadoNegocio from "@/components/admin/AccionesEstadoNegocio";
 
 export const metadata: Metadata = { title: "Administrar negocio" };
@@ -29,7 +28,7 @@ export default async function AdministrarNegocio({ params }: { params: Promise<{
   if (!data) notFound();
   const n = data as NegocioAdmin;
   const [{ data: platillos }, { data: pedidos }, { data: cambios }] = await Promise.all([
-    supabase.from("platillos").select("*").eq("negocio_id", n.id).order("nombre"),
+    supabase.from("platillos").select("*").eq("negocio_id", n.id).order("creado_en"),
     supabase.from("pedidos").select("*, perfiles(nombre), pedido_detalle(*)").eq("negocio_id", n.id).order("creado_en", { ascending: false }).limit(30),
     supabase.from("actualizaciones_oferta").select("id, detalle, por_admin, creado_en").eq("negocio_id", n.id).order("creado_en", { ascending: false }).limit(10),
   ]);
@@ -40,7 +39,7 @@ export default async function AdministrarNegocio({ params }: { params: Promise<{
       <Link href="/admin" className="volver">← Administración</Link>
       <h1>{n.nombre}</h1>
       <p className="dato">
-        <span className={ETIQUETA[n.estado]}>{TEXTO[n.estado]}</span> Responsable: <b>{n.perfiles?.nombre ?? "Sin nombre"}</b>
+        <span className={ETIQUETA[n.estado]}>{TEXTO[n.estado]}</span>{n.demo && <span className="chip chip-demo">Demostración</span>} Responsable: <b>{n.perfiles?.nombre ?? "Sin nombre"}</b>
       </p>
       <p className="ayuda">Los cambios que hagas aquí se ven al momento en el menú público y quedan registrados como hechos por el administrador.</p>
       <div className="acciones">
@@ -56,11 +55,7 @@ export default async function AdministrarNegocio({ params }: { params: Promise<{
         comoAdmin
       />
 
-      <h2>Menú</h2>
-      <EditorPlatillos negocioId={n.id} platillos={(platillos ?? []) as Platillo[]} />
-
-      <h2>Datos del negocio</h2>
-      <DatosNegocio negocio={n} />
+      <EditorOferta negocio={n} platillos={(platillos ?? []) as Platillo[]} />
 
       <h2>Pedidos del negocio</h2>
       <p className="ayuda">Solo lectura: los pedidos los atiende el negocio.</p>

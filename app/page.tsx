@@ -13,7 +13,7 @@ export default async function Inicio() {
     .from("negocios")
     .select("*, platillos(disponible)")
     .eq("estado", "aprobado")
-    .order("nombre");
+    .order("demo").order("nombre");
   const negocios = (data ?? []) as NegocioLista[];
 
   return (
@@ -42,7 +42,9 @@ export default async function Inicio() {
                 <h2>{n.nombre}</h2>
                 {n.giro && <p className="giro">{n.giro}</p>}
                 <div>
-                  {!n.abierto_hoy ? (
+                  {n.demo ? (
+                    <span className="chip chip-demo">Oferta de demostración</span>
+                  ) : !n.abierto_hoy ? (
                     <span className="chip chip-no">Hoy no abre</span>
                   ) : hoy ? (
                     <span className="chip chip-ok">Menú actualizado hoy</span>
