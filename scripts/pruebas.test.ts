@@ -57,6 +57,7 @@ test("mensajes de error en español", () => {
   assert.equal(mensajeError({ message: "Invalid login credentials" }), "Correo o contraseña incorrectos.");
   assert.equal(mensajeError({ message: "duplicate key value violates unique constraint \"platillo_unico\"" }), "Ya tienes un platillo con ese nombre.");
   assert.equal(mensajeError({ message: "El negocio no abre hoy. Intenta otro día." }), "El negocio no abre hoy. Intenta otro día.");
+  assert.ok(mensajeError({ message: "permission denied for table negocios" }).startsWith("Tu sesión se cerró"));
 });
 
 test("mensaje del pedido igual al de la v0.1, con folio al confirmar", () => {

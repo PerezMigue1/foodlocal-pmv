@@ -141,5 +141,6 @@ export function mensajeError(e: unknown): string {
   if (/horario_valido/i.test(m)) return "La hora de apertura debe ser antes que la de cierre.";
   if (/whatsapp_check/i.test(m)) return "El WhatsApp debe tener de 10 a 15 dígitos.";
   if (/Failed to fetch|NetworkError/i.test(m)) return "Sin conexión. Revisa tu internet e inténtalo de nuevo.";
+  if (/permission denied|JWT expired|Auth session missing/i.test(m)) return "Tu sesión se cerró. Vuelve a entrar e inténtalo de nuevo; no se guardó ningún cambio.";
   return m || "Ocurrió un error. Inténtalo de nuevo.";
 }

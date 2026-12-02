@@ -9,7 +9,8 @@ export default function BotonSalir() {
   const [saliendo, setSaliendo] = useState(false);
   async function salir() {
     setSaliendo(true);
-    await createClient().auth.signOut();
+    // Solo cierra la sesión de este dispositivo (no la de los demás).
+    await createClient().auth.signOut({ scope: "local" });
     router.push("/");
     router.refresh();
   }
