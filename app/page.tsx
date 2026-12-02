@@ -28,7 +28,7 @@ export default async function Inicio() {
       {!error && negocios.length === 0 && (
         <div className="tarjeta">
           <h2>Todavía no hay negocios publicados</h2>
-          <p className="vacio">¿Tienes un negocio de comida? <Link href="/ingresar?modo=registro&tipo=negocio">Regístralo aquí</Link> y publícalo en cuanto lo aprobemos.</p>
+          <p className="vacio">¿Tienes un negocio de comida? <Link href="/ingresar?modo=registro">Regístralo aquí</Link> y publícalo en cuanto lo aprobemos.</p>
         </div>
       )}
 

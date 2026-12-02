@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/config";
 
-const PRIVADAS = ["/mis-pedidos", "/panel", "/admin"];
+const PRIVADAS = ["/panel", "/admin"];
 
 export async function updateSession(request: NextRequest) {
   let respuesta = NextResponse.next({ request });

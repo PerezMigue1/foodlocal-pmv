@@ -1,5 +1,4 @@
-export type Rol = "cliente" | "negocio" | "admin";
-export type EstadoPedido = "recibido" | "preparando" | "listo" | "entregado" | "cancelado";
+export type Rol = "negocio" | "admin";
 export type EstadoNegocio = "pendiente" | "aprobado" | "suspendido";
 
 export interface Perfil {
@@ -34,24 +33,4 @@ export interface Platillo {
   precio: number;
   disponible: boolean;
   creado_en?: string;
-}
-
-export interface DetallePedido {
-  id: number;
-  nombre: string;
-  precio: number;
-  cantidad: number;
-}
-
-export interface Pedido {
-  id: string;
-  folio: string;
-  negocio_id: string;
-  cliente_id: string;
-  hora_recogida: string;
-  nota: string;
-  total: number;
-  estado: EstadoPedido;
-  creado_en: string;
-  actualizado_en: string;
 }

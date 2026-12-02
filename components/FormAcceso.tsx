@@ -6,14 +6,12 @@ import { createClient } from "@/lib/supabase/client";
 import { mensajeError } from "@/lib/formato";
 
 type Modo = "entrar" | "registro";
-type Tipo = "cliente" | "negocio";
 
 export default function FormAcceso({
-  siguiente, modoInicial, tipoInicial,
-}: { siguiente: string; modoInicial: Modo; tipoInicial: Tipo }) {
+  siguiente, modoInicial,
+}: { siguiente: string; modoInicial: Modo }) {
   const router = useRouter();
   const [modo, setModo] = useState<Modo>(modoInicial);
-  const [tipo, setTipo] = useState<Tipo>(tipoInicial);
   const [nombre, setNombre] = useState("");
   const [negocio, setNegocio] = useState("");
   const [correo, setCorreo] = useState("");
@@ -53,13 +51,13 @@ export default function FormAcceso({
         return;
       }
       if (nombre.trim().length < 2) throw new Error("Escribe tu nombre.");
-      if (tipo === "negocio" && negocio.trim().length < 2) throw new Error("Escribe el nombre de tu negocio.");
+      if (negocio.trim().length < 2) throw new Error("Escribe el nombre de tu negocio.");
       const { data, error } = await supabase.auth.signUp({
         email: c,
         password: clave,
         options: {
-          data: { rol: tipo, nombre: nombre.trim(), nombre_negocio: tipo === "negocio" ? negocio.trim() : undefined },
-          emailRedirectTo: `${window.location.origin}/auth/callback?siguiente=${encodeURIComponent(siguiente || (tipo === "negocio" ? "/panel" : "/"))}`,
+          data: { rol: "negocio", nombre: nombre.trim(), nombre_negocio: negocio.trim() },
+          emailRedirectTo: `${window.location.origin}/auth/callback?siguiente=${encodeURIComponent(siguiente || "/panel")}`,
         },
       });
       if (error) throw error;
@@ -83,36 +81,22 @@ export default function FormAcceso({
     <section className="tarjeta">
       <div className="pestanas" role="tablist" aria-label="Acceso">
         <button type="button" role="tab" className="boton boton-sec" aria-selected={modo === "entrar"} onClick={() => { setModo("entrar"); setError(""); }}>Entrar</button>
-        <button type="button" role="tab" className="boton boton-sec" aria-selected={modo === "registro"} onClick={() => { setModo("registro"); setError(""); }}>Crear cuenta</button>
+        <button type="button" role="tab" className="boton boton-sec" aria-selected={modo === "registro"} onClick={() => { setModo("registro"); setError(""); }}>Registrar negocio</button>
       </div>
-      <h1>{modo === "entrar" ? "Entra a tu cuenta" : "Crea tu cuenta"}</h1>
+      <h1>{modo === "entrar" ? "Entra a tu cuenta" : "Registra tu negocio"}</h1>
       <form onSubmit={enviar} noValidate>
         {modo === "registro" && (
           <>
-            <fieldset style={{ border: 0, padding: 0, margin: "0.5rem 0" }}>
-              <legend style={{ fontWeight: 600, marginBottom: "0.4rem" }}>¿Para qué la usarás?</legend>
-              <div className="tipo-cuenta">
-                <label>
-                  <input type="radio" name="tipo" checked={tipo === "cliente"} onChange={() => setTipo("cliente")} />
-                  <span>Pedir comida<small>Cuenta de cliente</small></span>
-                </label>
-                <label>
-                  <input type="radio" name="tipo" checked={tipo === "negocio"} onChange={() => setTipo("negocio")} />
-                  <span>Vender comida<small>Cuenta de negocio</small></span>
-                </label>
-              </div>
-            </fieldset>
+            <p className="ayuda">Las cuentas son para negocios de comida y para el equipo FoodLocal. Para pedir comida no necesitas cuenta.</p>
             <div className="campo">
-              <label htmlFor="nombre">Tu nombre</label>
+              <label htmlFor="nombre">Nombre de la persona responsable</label>
               <input id="nombre" type="text" autoComplete="name" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={80} />
             </div>
-            {tipo === "negocio" && (
-              <div className="campo">
-                <label htmlFor="negocio">Nombre del negocio</label>
-                <input id="negocio" type="text" value={negocio} onChange={(e) => setNegocio(e.target.value)} maxLength={80} />
-                <p className="ayuda">Tu negocio será visible para los clientes cuando el equipo FoodLocal lo apruebe.</p>
-              </div>
-            )}
+            <div className="campo">
+              <label htmlFor="negocio">Nombre del negocio</label>
+              <input id="negocio" type="text" value={negocio} onChange={(e) => setNegocio(e.target.value)} maxLength={80} />
+              <p className="ayuda">Tu negocio será visible para los clientes cuando el equipo FoodLocal lo apruebe.</p>
+            </div>
           </>
         )}
         <div className="campo">
@@ -127,7 +111,7 @@ export default function FormAcceso({
         {error && <p className="aviso aviso-error" role="alert">{error}</p>}
         {aviso && <p className="aviso aviso-ok" role="status">{aviso}</p>}
         <button type="submit" className="boton boton-principal boton-ancho" disabled={enviando}>
-          {enviando ? "Un momento…" : modo === "entrar" ? "Entrar" : "Crear cuenta"}
+          {enviando ? "Un momento…" : modo === "entrar" ? "Entrar" : "Registrar negocio"}
         </button>
       </form>
     </section>

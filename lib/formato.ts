@@ -1,5 +1,4 @@
 // Funciones puras (sin React ni Supabase). Se prueban con `npm test`.
-import type { EstadoPedido } from "./tipos.ts";
 
 export const MAX_NOTA = 140;
 export const MAX_CANTIDAD = 10;
@@ -68,34 +67,6 @@ export function fechaHoraMexico(iso: string): string {
 // ¿La oferta se actualizó hoy (hora de México)?
 export function ofertaDeHoy(actualizadaEn: string | null, ahora = new Date()): boolean {
   return !!actualizadaEn && fechaMexico(actualizadaEn) === fechaMexico(ahora);
-}
-
-export const TEXTO_ESTADO: Record<EstadoPedido, string> = {
-  recibido: "Recibido",
-  preparando: "Preparando",
-  listo: "Listo para recoger",
-  entregado: "Entregado",
-  cancelado: "Cancelado",
-};
-
-export const CLASE_ESTADO: Record<EstadoPedido, string> = {
-  recibido: "chip chip-info",
-  preparando: "chip chip-alerta",
-  listo: "chip chip-ok",
-  entregado: "chip chip-neutro",
-  cancelado: "chip chip-no",
-};
-
-// Siguiente paso que el negocio puede marcar.
-export function siguienteEstado(e: EstadoPedido): EstadoPedido | null {
-  if (e === "recibido") return "preparando";
-  if (e === "preparando") return "listo";
-  if (e === "listo") return "entregado";
-  return null;
-}
-
-export function estaCerrado(e: EstadoPedido): boolean {
-  return e === "entregado" || e === "cancelado";
 }
 
 // Texto del pedido para WhatsApp (mismo formato que la v0.1); el folio se agrega al confirmar.

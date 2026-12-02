@@ -3,8 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  aMinutos, armarMensaje, enlaceWhatsApp, urlWhatsApp, estaCerrado, formatoPesos, hhmm, horaSugerida, mensajeError,
-  ofertaDeHoy, siguienteEstado, totalCarrito,
+  aMinutos, armarMensaje, enlaceWhatsApp, urlWhatsApp, formatoPesos, hhmm, horaSugerida, mensajeError,
+  ofertaDeHoy, totalCarrito,
 } from "../lib/formato.ts";
 
 test("formato de pesos con enteros y centavos", () => {
@@ -29,15 +29,6 @@ test("hora sugerida: 30 min después, redondeada y dentro del horario", () => {
   assert.equal(horaSugerida("11:00", "18:00", aMinutos("12:02")), "12:35");
   assert.equal(horaSugerida("11:00", "18:00", aMinutos("08:00")), "11:00");
   assert.equal(horaSugerida("11:00", "18:00", aMinutos("17:45")), null);
-});
-
-test("estados del pedido: avance del negocio y cierre", () => {
-  assert.equal(siguienteEstado("recibido"), "preparando");
-  assert.equal(siguienteEstado("preparando"), "listo");
-  assert.equal(siguienteEstado("listo"), "entregado");
-  assert.equal(siguienteEstado("entregado"), null);
-  assert.equal(estaCerrado("cancelado"), true);
-  assert.equal(estaCerrado("listo"), false);
 });
 
 test("menú actualizado hoy según la hora de México", () => {

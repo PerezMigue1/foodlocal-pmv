@@ -11,7 +11,7 @@ function destinoSeguro(v: string | undefined): string {
 
 export default async function Ingresar({
   searchParams,
-}: { searchParams: Promise<{ siguiente?: string; modo?: string; tipo?: string; error?: string }> }) {
+}: { searchParams: Promise<{ siguiente?: string; modo?: string; error?: string }> }) {
   const sp = await searchParams;
   const siguiente = destinoSeguro(sp.siguiente);
   const perfil = await obtenerPerfil();
@@ -22,7 +22,6 @@ export default async function Ingresar({
       <FormAcceso
         siguiente={siguiente}
         modoInicial={sp.modo === "registro" ? "registro" : "entrar"}
-        tipoInicial={sp.tipo === "negocio" ? "negocio" : "cliente"}
       />
     </div>
   );

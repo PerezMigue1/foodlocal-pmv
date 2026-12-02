@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { obtenerPerfil } from "@/lib/sesion";
 import { hhmm, ofertaDeHoy } from "@/lib/formato";
 import type { Negocio, Platillo } from "@/lib/tipos";
 import MenuYCarrito from "@/components/MenuYCarrito";
@@ -25,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function PaginaNegocio({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [negocio, perfil] = await Promise.all([cargar(id), obtenerPerfil()]);
+  const negocio = await cargar(id);
   if (!negocio) notFound();
 
   // Mismo orden en que el negocio dio de alta sus platillos (como en su oferta).
@@ -47,12 +46,9 @@ export default async function PaginaNegocio({ params }: { params: Promise<{ id: 
           abierto_hoy: negocio.abierto_hoy,
           whatsapp: negocio.whatsapp,
           aprobado: negocio.estado === "aprobado",
-          propio: perfil?.id === negocio.propietario_id,
-          esAdmin: perfil?.rol === "admin",
           demo: negocio.demo,
         }}
         platillos={platillos}
-        conSesion={!!perfil}
       >
         {negocio.demo && (
           <p className="aviso aviso-info">

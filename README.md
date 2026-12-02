@@ -1,54 +1,56 @@
 # FoodLocal v1.0
 
-Pedidos para recoger en pequeños negocios de comida de Huejutla de Reyes, Hidalgo.
+Menú del día de pequeños negocios de comida de Huejutla de Reyes, Hidalgo, con pedido por WhatsApp para recoger en el local.
 Proyecto Integradora · UTHH · Bina 01, Grupo B.
 
-- **Rama de esta versión:** `produccion-supabase` (la rama `main` conserva el PMV estático v0.1).
+- **Rama:** `main` (también se publica en `produccion-supabase`). Vercel despliega `main` en https://foodlocal-pmv.vercel.app
 - **Stack:** Next.js 16 (App Router) + Supabase (Auth, PostgreSQL con RLS y funciones) + Vercel.
 - **Base de datos:** proyecto de Supabase `foodlocal-pmv` (`iampsfbllpizgslwxgsu`).
+
+## Compromiso de privacidad (meses 1 y 2)
+El cliente **no crea cuenta** y **no deja datos**. Arma su pedido en el navegador, revisa la vista previa del mensaje y lo envía por WhatsApp con un enlace `wa.me`. El pedido viaja en el mensaje: **FoodLocal no lo guarda** y la base no tiene tablas de pedidos ni de clientes.
 
 ## Roles
 | Rol | Cómo se obtiene | Qué hace |
 |---|---|---|
-| Cliente | Se registra en **Entrar > Crear cuenta > Pedir comida** | Ve negocios y menús, hace pedidos (se guardan en la base), ve el estado en **Mis pedidos** y puede cancelar mientras el negocio no lo prepara. |
-| Negocio | Se registra en **Crear cuenta > Vender comida** | En **Mi negocio**: menú (agregar, editar, agotar, quitar), confirmar el menú del día, "hoy no abro", datos y horario, y atiende pedidos: preparando, listo para recoger, entregado o cancelado. Queda **en revisión** hasta que el admin lo aprueba. |
-| Admin | Solo se asigna desde la base (ver abajo) | En **Administración**: aprueba, da de baja o reactiva negocios; en **Administrar** de cada negocio edita su menú, su horario y sus datos, confirma su menú o marca "hoy no abre" (por si el negocio no lo hace) y ve sus pedidos en solo lectura. Ve indicadores, pedidos y usuarios. **No hace pedidos.** |
+| Cliente | No tiene cuenta | Ve los negocios aprobados y su menú del día, arma el pedido, elige hora de recogida y nota, y lo envía por WhatsApp. Paga en el local. |
+| Negocio | Se registra en **Entrar > Registrar negocio** | En **Mi negocio**: oferta del día (agregar, editar, agotar, quitar platillos), datos, horario y WhatsApp, confirmar la oferta de hoy y "hoy no abro". Queda **en revisión** hasta que el admin lo aprueba. Los pedidos le llegan a su WhatsApp. |
+| Admin | Solo se asigna desde la base (ver abajo) | En **Administración**: aprueba, da de baja o reactiva negocios; en **Administrar** edita la oferta, el horario y los datos de un negocio, confirma su oferta o marca "hoy no abre". Ve los indicadores de negocios y la métrica H1. **No hace pedidos.** |
 
-Nadie puede darse el rol de admin al registrarse ni cambiar su propio rol: el perfil se crea con un trigger y el rol no tiene permiso de edición.
+Nadie puede darse el rol de admin al registrarse ni cambiar su propio rol: el perfil se crea con un trigger (siempre como negocio) y el rol no tiene permiso de edición.
 
 ## Negocio de demostración
-"Cocina de Lupita (demostración)" reproduce la oferta de la v0.1 (Mole rojo $55, Enchiladas verdes $45, Pozole $60, Agua de horchata $15 y Tamales oaxaqueños $35 agotado; 11:00 a 18:00). Muestra la franja «Datos de demostración», se prueba **sin cuenta** y **no guarda pedidos**: solo arma el mensaje y abre WhatsApp. No cuenta en los indicadores del admin.
+"Cocina de Lupita (demostración)" reproduce la oferta de la v0.1 (Mole rojo $55, Enchiladas verdes $45, Pozole $60, Agua de horchata $15 y Tamales oaxaqueños $35 agotado; 11:00 a 18:00). Muestra la franja «Datos de demostración» y no cuenta en los indicadores del admin.
 
 **Ruta de demostración para el docente:** abrir el sitio, entrar a Cocina de Lupita, agregar 2 Mole rojo y 1 Agua de horchata (total $125), dejar la hora en 14:00, escribir «sin cebolla.», tocar **Enviar pedido por WhatsApp** y revisar la vista previa; **Abrir WhatsApp** abre el chat con el texto.
 
 ## Recorrido central
-1. **Entrada:** el cliente abre el sitio, elige un negocio aprobado y agrega platillos al carrito (sin cuenta).
-2. **Acción:** elige la hora de recogida y toca **Entrar para hacer el pedido** o **Hacer pedido**; si no tenía sesión, el carrito se conserva al entrar.
-3. **Resultado comprobable:** la base calcula el total con los precios reales, genera un folio (`FL-XXXXXX`) y el pedido aparece al momento en **Mis pedidos** del cliente y en **Mi negocio** del negocio; cada cambio de estado se ve en ambos lados.
+1. **Entrada:** el cliente abre el sitio, elige un negocio aprobado y agrega platillos (sin cuenta).
+2. **Acción:** elige la hora de recogida, escribe una nota opcional y toca **Enviar pedido por WhatsApp**.
+3. **Resultado comprobable:** aparece la vista previa con el mensaje armado (platillos, total, hora y nota); **Abrir WhatsApp** abre el chat del negocio con ese texto y **Copiar mensaje** lo copia. Nada se guarda en la base.
 
 ## Seguridad (en la base, no solo en la página)
-- RLS en todas las tablas. Cada cliente ve solo sus pedidos; cada negocio solo los suyos y el nombre de quien pidió.
-- Los pedidos se crean únicamente con la función `crear_pedido`, que toma precios de la base, rechaza agotados, cantidades fuera de 1 a 10, horas fuera de horario o ya pasadas, negocios no aprobados o cerrados hoy, y pedidos a tu propio negocio.
-- Los estados cambian solo con `cambiar_estado_pedido` (negocio: avanza o cancela; cliente: cancela si está "recibido"; admin: todo).
+- RLS en todas las tablas. Cualquiera puede leer los negocios aprobados y sus platillos; solo el dueño o el admin pueden editarlos.
 - Solo el admin aprueba, da de baja o reactiva negocios (`admin_estado_negocio`). El negocio no puede cambiar su propio estado.
-- El admin puede editar el menú y los datos de cualquier negocio; un negocio solo los suyos. El admin no puede crear pedidos (lo rechaza `crear_pedido`).
-- Los cambios hechos por el admin quedan marcados (`por_admin`) y no cuentan en la métrica H1.
-- Cada cambio del menú y cada confirmación quedan en `actualizaciones_oferta` (métrica H1 del experimento: días-negocio con menú actualizado).
+- `confirmar_oferta` registra que el negocio revisó su oferta del día aunque no cambie nada.
+- Cada cambio de la oferta y cada confirmación quedan en `actualizaciones_oferta` (métrica H1: días-negocio con menú actualizado). Los cambios del admin quedan marcados (`por_admin`) y no cuentan.
 - En el código solo está la llave **publicable** de Supabase, que es pública por diseño. No hay llaves secretas.
 
 ## Configuración (una sola vez)
 1. **Vercel:** `vercel.json` ya indica el framework Next.js. Las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` son opcionales (si no están, se usan las de `lib/config.ts`).
 2. **Supabase > Authentication > URL Configuration:** Site URL `https://foodlocal-pmv.vercel.app` y en Redirect URLs `https://foodlocal-pmv.vercel.app/**` y `https://*.vercel.app/**`.
-3. **Confirmación de correo:** el correo gratuito de Supabase envía muy pocos correos por hora. Para el lanzamiento se recomienda desactivar *Confirm email* (Authentication > Sign In / Providers > Email) o configurar un SMTP propio. El sitio funciona con ambas opciones.
-4. **Primer admin:** regístrate como cliente y luego, en Supabase > SQL Editor:
+3. **Confirmación de correo:** el correo gratuito de Supabase envía muy pocos correos por hora. Se recomienda desactivar *Confirm email* (Authentication > Sign In / Providers > Email) o configurar un SMTP propio. El sitio funciona con ambas opciones.
+4. **Primer admin:** regístrate como negocio y luego, en Supabase > SQL Editor:
    ```sql
    update public.perfiles set rol = 'admin'
    where id = (select id from auth.users where email = 'TU_CORREO');
+   delete from public.negocios
+   where propietario_id = (select id from auth.users where email = 'TU_CORREO');
    ```
 
 ## Ejecutar en Windows
 ```powershell
-PS C:\Users\idashido\foodlocal-pmv> git switch produccion-supabase
+PS C:\Users\idashido\foodlocal-pmv> git switch main
 PS C:\Users\idashido\foodlocal-pmv> npm install
 PS C:\Users\idashido\foodlocal-pmv> npm test
 PS C:\Users\idashido\foodlocal-pmv> npm run dev
@@ -59,19 +61,19 @@ Abre http://localhost:3000. `npm run build` compila la versión de producción.
 | Ruta | Archivo |
 |---|---|
 | `/` directorio | `app/page.tsx` |
-| `/negocio/[id]` menú y carrito | `app/negocio/[id]/page.tsx`, `components/MenuYCarrito.tsx` |
-| `/ingresar` entrar y registro | `app/ingresar/page.tsx`, `components/FormAcceso.tsx`, `app/auth/callback/route.ts` |
-| `/mis-pedidos` | `app/mis-pedidos/page.tsx` |
+| `/negocio/[id]` menú, pedido y vista previa | `app/negocio/[id]/page.tsx`, `components/MenuYCarrito.tsx` |
+| `/ingresar` entrar y registro de negocios | `app/ingresar/page.tsx`, `components/FormAcceso.tsx`, `app/auth/callback/route.ts` |
 | `/panel` negocio | `app/panel/page.tsx`, `components/panel/*` |
 | `/admin` | `app/admin/page.tsx`, `components/admin/*` |
 | `/admin/negocios/[id]` administrar un negocio | `app/admin/negocios/[id]/page.tsx` |
+| `/privacidad` aviso de privacidad | `app/privacidad/page.tsx` |
 | Sesión | `proxy.ts`, `lib/supabase/*`, `lib/sesion.ts` |
 | Reglas puras y pruebas | `lib/formato.ts`, `scripts/pruebas.test.ts` |
 | Colores | `app/colores.css` (solo colores) |
 
 ## Pruebas
-- `npm test`: 8 pruebas de reglas puras (pesos, totales, horas, estados, WhatsApp, errores).
-- Base de datos: se verificaron con usuarios simulados el alta por rol (un intento de registrarse como admin quedó como cliente), los bloqueos de autoaprobación, cambio de rol, inserciones anónimas, pedidos con agotados, cantidad 11, carrito vacío, pedido propio, pedido anónimo, acceso a pedidos ajenos y la secuencia de estados. El total de 2 Mole rojo + 1 Agua de horchata dio $125 calculado en el servidor.
+- `npm test`: pruebas de reglas puras (pesos, totales, horas, oferta de hoy, mensaje y enlace de WhatsApp, errores).
+- Base de datos: se verificaron con usuarios simulados el alta (un intento de registrarse como admin quedó como negocio), los bloqueos de autoaprobación y de cambio de rol, las inserciones anónimas y la edición de negocios ajenos.
 
 ## Fuera de esta versión
-Pagos en línea, entregas a domicilio, notificaciones y subida de fotos. WhatsApp es solo un enlace opcional para avisar al negocio.
+Pagos en línea, entregas a domicilio, notificaciones, subida de fotos y la API de WhatsApp Business. El envío es un enlace `wa.me` con el mensaje armado.
